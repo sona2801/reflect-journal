@@ -1,0 +1,829 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Reflect - Personal Online Journal | Mood Tracking, Rich Text Editor,
+      Calendar
+    </title>
+    <meta
+      name="description"
+      content="Reflect is a warm, personal online journal with rich text editor, mood tracking, calendar view, tags, and export features. Start your journaling journey today."
+    />
+    <meta property="og:title" content="Reflect - Personal Online Journal" />
+    <meta
+      property="og:description"
+      content="Your personal space for reflection and memory-keeping. Track moods, write entries, and explore your journal history."
+    />
+    <meta
+      property="og:image"
+      content="https://reflect-journal.app/og-image.png"
+    />
+    <meta property="og:url" content="https://reflect-journal.app/" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#8b5cf6">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "Reflect",
+        "url": "https://reflect-journal.app/",
+        "description": "Personal online journal with mood tracking, rich text editor, and calendar view.",
+        "sameAs": []
+      }
+    </script>
+  </head>
+  <body>
+    <!-- Auth Screens -->
+    <div class="auth-screen" id="loginScreen">
+      <div class="auth-card">
+        <button class="toggle-btn" onclick="toggleAuthMode()">← Back</button>
+        <h2>Welcome Back</h2>
+        <p>Sign in to continue your journal</p>
+        <form id="loginForm">
+          <div class="form-group">
+            <input
+              type="email"
+              id="loginEmail"
+              required
+              placeholder="Enter your email"
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="password"
+              id="loginPassword"
+              required
+              placeholder="Enter your password"
+            />
+          </div>
+          <button type="submit" class="btn-primary w-full">Sign In</button>
+        </form>
+        <div class="auth-footer">
+          <span>Don't have an account?</span>
+          <a href="#" onclick="toggleAuthMode()">Create account</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-screen" id="signupScreen" style="display: none">
+      <div class="auth-card">
+        <button class="toggle-btn" onclick="toggleAuthMode()">← Back</button>
+        <h2>Create Account</h2>
+        <p>Join Reflect community</p>
+        <form id="signupForm">
+          <div class="form-group">
+            <input
+              type="text"
+              id="signupName"
+              required
+              placeholder="Your name"
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="email"
+              id="signupEmail"
+              required
+              placeholder="Enter your email"
+            />
+          </div>
+          <div class="form-group">
+            <input
+              type="password"
+              id="signupPassword"
+              required
+              placeholder="Create password"
+            />
+          </div>
+          <button type="submit" class="btn-primary w-full">
+            Create Account
+          </button>
+        </form>
+        <div class="auth-footer">
+          <span>Already have an account?</span>
+          <a href="#" onclick="toggleAuthMode()">Sign in</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" style="display: none">
+      <!-- Theme Toggle -->
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+        <i class="fas fa-moon" id="moonIcon"></i>
+        <i class="fas fa-sun" id="sunIcon" style="display: none"></i>
+      </button>
+
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-logo">
+            <i class="fas fa-book-open"></i>
+            <span>Reflect</span>
+          </div>
+          <button
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            aria-label="Toggle sidebar"
+          >
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <nav>
+          <ul>
+            <li>
+              <a
+                href="#"
+                class="sidebar-nav-link active"
+                data-section="home"
+                aria-current="page"
+              >
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="entries">
+                <i class="fas fa-book"></i>
+                <span>Entries</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="calendar">
+                <i class="fas fa-calendar"></i>
+                <span>Calendar</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="tags">
+                <i class="fas fa-tags"></i>
+                <span>Tags</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                class="sidebar-nav-link"
+                data-section="blog"
+                id="blogNavLink"
+              >
+                <i class="fas fa-newspaper"></i>
+                <span>Blog</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="about">
+                <i class="fas fa-info-circle"></i>
+                <span>About</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="contact">
+                <i class="fas fa-envelope"></i>
+                <span>Contact</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="privacy-policy">
+                <i class="fas fa-shield-alt"></i>
+                <span>Privacy</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="sidebar-nav-link" data-section="settings">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="btn-logout btn-secondary w-full" id="logoutBtn">
+            Logout
+          </button>
+        </div>
+      </aside>
+
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="menu-btn" id="mobileMenuBtn" aria-label="Menu">
+            <i class="fas fa-bars"></i>
+          </button>
+          <div class="profile-info">
+            <span id="userName" class="text-semibold">Friend</span>
+          </div>
+        </div>
+        <div class="header-right">
+          <div class="header-actions">
+            <button class="btn-add-small" id="installBtn" style="display:none;" title="Install App">
+              <i class="fas fa-download"></i>
+            </button>
+            <div class="journal-switcher" id="journalSwitcherContainer">
+              <select id="journalSwitcher" class="journal-switcher-select">
+                <option value="">Loading...</option>
+              </select>
+              <button
+                class="btn-add-small"
+                id="createJournalBtn"
+                title="New Journal"
+              >
+                <i class="fas fa-plus"></i>
+              </button>
+            </div>
+            <button class="btn-add" id="newEntryBtn">
+              <i class="fas fa-plus"></i>
+              <span>New Entry</span>
+            </button>
+          </div>
+        </div>
+      </header>
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Home Section -->
+        <section class="home-section" id="homeSection">
+          <div class="home-hero">
+            <div class="hero-content">
+              <h1 class="display-3" id="welcomeTitle">
+                Welcome Back, <span id="userNameDisplay">Friend</span>!
+              </h1>
+              <p class="lead" id="welcomeSubtitle">
+                Your personal space for reflection and memory-keeping
+              </p>
+              <div class="hero-stats" id="heroStats">
+                <!-- Stats will be rendered by JS -->
+              </div>
+            </div>
+            <div class="hero-visual">
+              <div class="stat-card card" style="animation-delay: 0.1s">
+                <div class="stat-number" id="entryCount">0</div>
+                <div class="stat-label">Entries</div>
+              </div>
+              <div class="stat-card card" style="animation-delay: 0.2s">
+                <div class="stat-number" id="daysStreak">0</div>
+                <div class="stat-label">Days Streak</div>
+              </div>
+              <div class="stat-card card" style="animation-delay: 0.3s">
+                <div class="stat-number" id="moodScore">0</div>
+                <div class="stat-label">Mood Score</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Daily Prompt Card -->
+          <div id="dailyPromptCard"></div>
+
+          <!-- On This Day Card -->
+          <div id="onThisDayCard"></div>
+
+          <div class="analytics-card card">
+            <h3 class="display-5">
+              <i class="fas fa-chart-line me-2"></i>Mood Trends (Last 14 Days)
+            </h3>
+            <div class="chart-container">
+              <canvas id="moodChart"></canvas>
+            </div>
+          </div>
+        </section>
+        <!-- Entries Section -->
+        <section
+          class="entries-section section-panel"
+          id="entriesSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4">
+              <i class="fas fa-book me-2"></i>Your Entries
+            </h2>
+            <div class="header-actions compact">
+              <div class="export-dropdown">
+                <button class="btn-secondary" id="exportBtn">
+                  <i class="fas fa-download me-2"></i>Export
+                  <i
+                    class="fas fa-chevron-down"
+                    style="font-size: 10px; margin-left: 4px"
+                  ></i>
+                </button>
+                <div class="export-menu" id="exportMenu" style="display: none">
+                  <button type="button" id="exportJson">
+                    <i class="fas fa-code me-2"></i>JSON
+                  </button>
+                  <button type="button" id="exportMd">
+                    <i class="fab fa-markdown me-2"></i>Markdown
+                  </button>
+                  <button type="button" id="exportCsv">
+                    <i class="fas fa-table me-2"></i>CSV
+                  </button>
+                  <button type="button" id="exportPdf">
+                    <i class="fas fa-file-pdf me-2"></i>PDF
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="entries-filter-bar">
+            <div class="filter-group">
+              <label for="filterMood" class="text-sm text-muted"
+                >Filter by Mood</label
+              >
+              <select id="filterMood" class="filter-select">
+                <option value="">All Moods</option>
+                <option value="happy" data-emoji="😊">Happy</option>
+                <option value="sad" data-emoji="😢">Sad</option>
+                <option value="grateful" data-emoji="🙏">Grateful</option>
+                <option value="motivated" data-emoji="💪">Motivated</option>
+                <option value="reflective" data-emoji="🤔">Reflective</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="filterTag" class="text-sm text-muted"
+                >Filter by Tag</label
+              >
+              <select id="filterTag" class="filter-select">
+                <option value="">All Tags</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="searchInput" class="text-sm text-muted">Search</label>
+              <div class="search-wrapper">
+                <i class="fas fa-search"></i>
+                <input
+                  type="text"
+                  id="searchInput"
+                  placeholder="Search entries..."
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="entries-grid" id="entriesList"></div>
+
+          <div class="empty-state" id="emptyState">
+            <i
+              class="fas fa-book-open me-3 text-muted"
+              style="font-size: 48px"
+            ></i>
+            <h3 class="text-primary">No entries yet</h3>
+            <p class="text-muted">
+              Start your journaling journey by creating your first entry
+            </p>
+            <button class="btn-primary mt-3" onclick="goToSection('create')">
+              Create First Entry
+            </button>
+          </div>
+        </section>
+        <!-- Create Entry Section -->
+        <section
+          class="create-section"
+          id="createSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4" id="entryFormTitle">
+              <i class="fas fa-plus me-2"></i>New Journal Entry
+            </h2>
+            <button class="btn-secondary" onclick="goToSection('entries')">
+              ← Back
+            </button>
+          </div>
+
+          <form class="entry-form" id="entryForm">
+             <div class="form-group">
+               <label>Start from Template</label>
+               <select id="templateSelect" class="filter-select">
+                 <option value="">Blank Entry</option>
+               </select>
+               <button type="button" class="btn-secondary" id="clearTemplateBtn" style="margin-left:8px;">Clear</button>
+             </div>
+            <div class="form-row">
+              <div class="form-group half">
+                <label>Title <span class="text-muted">*</span></label>
+                <input
+                  type="text"
+                  id="entryTitle"
+                  placeholder="What's on your mind?"
+                  required
+                />
+              </div>
+              <div class="form-group half">
+                <label>Mood <span class="text-muted">*</span></label>
+                <div class="mood-pills" id="moodPills">
+                  <button
+                    class="mood-pill active"
+                    data-mood="reflective"
+                    onclick="setMood(this)"
+                  >
+                    🤔 Reflective
+                  </button>
+                  <button
+                    class="mood-pill"
+                    data-mood="happy"
+                    onclick="setMood(this)"
+                  >
+                    😊 Happy
+                  </button>
+                  <button
+                    class="mood-pill"
+                    data-mood="sad"
+                    onclick="setMood(this)"
+                  >
+                    😢 Sad
+                  </button>
+                  <button
+                    class="mood-pill"
+                    data-mood="grateful"
+                    onclick="setMood(this)"
+                  >
+                    🙏 Grateful
+                  </button>
+                  <button
+                    class="mood-pill"
+                    data-mood="motivated"
+                    onclick="setMood(this)"
+                  >
+                    💪 Motivated
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Tags (comma separated, # for suggestions)</label>
+              <input
+                type="text"
+                id="entryTags"
+                placeholder="#travel, #work, #family"
+              />
+              <div
+                class="tag-suggestions"
+                id="tagsSuggestions"
+                style="
+                  margin-top: 8px;
+                  max-height: 120px;
+                  overflow-y: auto;
+                  display: none;
+                  border: 1px solid var(--border-color);
+                  border-radius: 8px;
+                  background: var(--bg-gradient-start);
+                  padding: 8px;
+                  font-size: 13px;
+                  color: var(--text-primary);
+                "
+              ></div>
+              <small class="text-muted"
+                >Separate tags with commas. Add # before tags for
+                suggestions.</small
+              >
+            </div>
+
+            <div class="form-group">
+              <label>Entry Content <span class="text-muted">*</span></label>
+              <div class="editor-toolbar" id="editorToolbar">
+                <button type="button" data-cmd="bold" title="Bold">
+                  <i class="fas fa-bold"></i>
+                </button>
+                <button type="button" data-cmd="italic" title="Italic">
+                  <i class="fas fa-italic"></i>
+                </button>
+                <button type="button" data-cmd="underline" title="Underline">
+                  <i class="fas fa-underline"></i>
+                </button>
+                <button
+                  type="button"
+                  data-cmd="insertUnorderedList"
+                  title="Bullet list"
+                >
+                  <i class="fas fa-list-ul"></i>
+                </button>
+                <button
+                  type="button"
+                  data-cmd="insertOrderedList"
+                  title="Numbered list"
+                >
+                  <i class="fas fa-list-ol"></i>
+                </button>
+                <button
+                  type="button"
+                  data-cmd="formatBlock"
+                  data-value="h2"
+                  title="Heading"
+                >
+                  <i class="fas fa-heading"></i>
+                </button>
+                <button
+                  type="button"
+                  data-cmd="formatBlock"
+                  data-value="blockquote"
+                  title="Quote"
+                >
+                  <i class="fas fa-quote-right"></i>
+                </button>
+                <button
+                  type="button"
+                  data-cmd="removeFormat"
+                  title="Clear formatting"
+                >
+                  <i class="fas fa-eraser"></i>
+                </button>
+                <button type="button" id="mdToggle" title="Toggle Markdown mode"><i class="fas fa-markdown"></i> <span id="mdToggleLabel">MD</span></button>
+                  <button type="button" id="mdPreviewToggle" title="Preview">
+                  <i class="fas fa-eye"></i> Preview
+                </button>
+                <button type="button" id="voiceBtn" title="Voice to text"><i class="fas fa-microphone"></i></button>
+              </div>
+              <div
+                class="editor-area"
+                id="entryContentEditor"
+                contenteditable="true"
+                data-placeholder="Tell your story..."
+                required
+              ></div>
+              <textarea
+                id="entryContent"
+                rows="6"
+                style="display: none"
+                aria-hidden="true"
+              ></textarea>
+              <textarea
+                id="mdTextarea"
+                rows="6"
+                class="md-textarea"
+                style="display: none"
+                placeholder="Write in Markdown..."
+              ></textarea>
+            </div>
+            <div class="markdown-preview" id="mdPreview" style="display:none; border:1px solid var(--border-color); border-radius:12px; padding:16px; margin-top:12px; background:var(--bg-paper);"></div>
+
+            <div class="form-group">
+              <label>Add Photos</label>
+              <input
+                type="file"
+                id="entryPhotos"
+                multiple
+                accept="image/*"
+                class="file-input"
+              />
+              <label for="entryPhotos" class="file-label">
+                <i class="fas fa-image me-2"></i>
+                Select photos
+              </label>
+              <div class="file-info" id="fileInfo">No files selected</div>
+              <div class="photo-preview" id="photoPreview"></div>
+            </div>
+
+            <button
+              type="submit"
+              class="btn-primary w-full"
+              style="margin-top: 30px"
+            >
+              <i class="fas fa-save me-2"></i>
+              Save Entry
+            </button>
+          </form>
+        </section>
+        <!-- Calendar Section -->
+        <section
+          class="calendar-section section-panel"
+          id="calendarSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4">
+              <i class="fas fa-calendar me-2"></i>Journal Calendar
+            </h2>
+          </div>
+          <div class="calendar-card">
+            <div class="calendar-header">
+              <h3 id="calendarMonthYear"></h3>
+              <div class="calendar-nav">
+                <button id="calPrev" aria-label="Previous month">
+                  <i class="fas fa-chevron-left"></i>
+                </button>
+                <button id="calToday">Today</button>
+                <button id="calNext" aria-label="Next month">
+                  <i class="fas fa-chevron-right"></i>
+                </button>
+              </div>
+            </div>
+            <div class="calendar-grid" id="calendarGrid"></div>
+          </div>
+        </section>
+
+        <!-- Tags Section -->
+        <section
+          class="tags-section section-panel"
+          id="tagsSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4"><i class="fas fa-tags me-2"></i>Your Tags</h2>
+          </div>
+          <div class="tags-card card">
+            <p class="text-secondary" style="margin-bottom: 12px">
+              Browse entries by tag. Select a tag to filter your journal.
+            </p>
+            <div class="tags-cloud" id="tagsCloud"></div>
+            <div class="empty-state" id="tagsEmpty" style="display: none">
+              <i
+                class="fas fa-tags me-3 text-muted"
+                style="font-size: 48px"
+              ></i>
+              <h3 class="text-primary">No tags yet</h3>
+              <p class="text-muted">
+                Tags will appear here once you add them to entries.
+              </p>
+            </div>
+          </div>
+        </section>
+        <!-- Blog Section -->
+        <section
+          class="blog-section section-panel"
+          id="blogSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4">
+              <i class="fas fa-newspaper me-2"></i>Journal Blog
+            </h2>
+          </div>
+          <div class="blog-intro card" style="margin-bottom: 24px">
+            <p class="text-secondary">
+              Tips, stories, and inspiration for your journaling practice.
+            </p>
+          </div>
+          <div class="blog-grid" id="blogPostsList"></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section
+          class="settings-section section-panel"
+          id="settingsSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4"><i class="fas fa-cog me-2"></i>Settings</h2>
+          </div>
+          <div class="settings-card card">
+            <h3>Preferences</h3>
+            <div class="settings-item">
+              <div>
+                <div class="settings-item-label">Dark Mode</div>
+                <div class="settings-item-desc">
+                  Switch between light and dark themes
+                </div>
+              </div>
+              <div
+                class="toggle-switch"
+                id="settingsThemeToggle"
+                role="button"
+                tabindex="0"
+                aria-label="Toggle dark mode"
+              ></div>
+            </div>
+            <div class="settings-item">
+              <div>
+                <div class="settings-item-label">Rich Text Editor</div>
+                <div class="settings-item-desc">
+                  Use the enhanced editor when writing entries
+                </div>
+              </div>
+              <div
+                class="toggle-switch active"
+                id="settingsEditorToggle"
+                role="button"
+                tabindex="0"
+                aria-label="Toggle rich editor"
+              ></div>
+            </div>
+            <div class="settings-item">
+              <div>
+                <div class="settings-item-label">Mood Tracking</div>
+                <div class="settings-item-desc">
+                  Show mood analytics on the home screen
+                </div>
+              </div>
+              <div
+                class="toggle-switch active"
+                id="settingsMoodToggle"
+                role="button"
+                tabindex="0"
+                aria-label="Toggle mood tracking"
+              ></div>
+            </div>
+          </div>
+          <div class="settings-card card">
+            <h3>Data</h3>
+            <div class="settings-item">
+              <div>
+                <div class="settings-item-label">Export Journal</div>
+                <div class="settings-item-desc">
+                  Download your entries as JSON, Markdown, CSV, or PDF
+                </div>
+              </div>
+              <button class="btn-secondary" onclick="exportEntries('json')">
+                Export
+              </button>
+            </div>
+            <div class="settings-item">
+              <div>
+                <div class="settings-item-label">Clear All Data</div>
+                <div class="settings-item-desc">
+                  Delete all entries permanently
+                </div>
+              </div>
+              <button class="btn-delete" id="clearDataBtn">Clear Data</button>
+            </div>
+          </div>
+        </section>
+        <!-- About Section -->
+        <section
+          class="about-section section-panel"
+          id="aboutSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4"><i class="fas fa-info-circle me-2"></i>About</h2>
+          </div>
+          <div id="aboutContent"></div>
+        </section>
+
+        <!-- Contact Section -->
+        <section
+          class="contact-section section-panel"
+          id="contactSection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4"><i class="fas fa-envelope me-2"></i>Contact</h2>
+          </div>
+          <div id="contactContent"></div>
+        </section>
+
+        <!-- Privacy Policy Section -->
+        <section
+          class="privacy-section section-panel"
+          id="privacyPolicySection"
+          style="display: none"
+        >
+          <div class="page-header">
+            <h2 class="display-4"><i class="fas fa-shield-alt me-2"></i>Privacy Policy</h2>
+          </div>
+          <div id="privacyPolicyContent"></div>
+        </section>
+
+        <!-- Entry View Section -->
+        <section
+          class="entry-view section-panel"
+          id="entryView"
+          style="display: none"
+        >
+          <div class="entry-header">
+            <h2 class="entry-title" id="viewTitle"></h2>
+            <div class="entry-actions-entry">
+              <button class="btn-edit" onclick="editEntry()">
+                <i class="fas fa-edit me-2"></i>Edit
+              </button>
+              <button class="btn-delete" onclick="deleteEntry()">
+                <i class="fas fa-trash me-2"></i>Delete
+              </button>
+            </div>
+          </div>
+          <div class="entry-meta" id="viewMeta"></div>
+          <div class="entry-content" id="viewContent"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Blog Modal -->
+    <div class="blog-modal" id="blogModal" style="display: none">
+      <div class="blog-modal-content">
+        <button class="blog-modal-close" id="closeBlogModal">
+          <i class="fas fa-times"></i>
+        </button>
+        <div id="blogModalBody"></div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="js/app.js"></script>
+      <div class="offline-indicator" id="offlineIndicator">Offline</div>
+</body>
+</html>
+

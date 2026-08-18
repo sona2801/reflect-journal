@@ -1,0 +1,21 @@
+{
+  "name": "Reflect - Personal Online Journal",
+  "short_name": "Reflect",
+  "description": "A warm, personal online journal with mood tracking, rich text editing, calendar view, and blog.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fefcf8",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
